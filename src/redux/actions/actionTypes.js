@@ -23,6 +23,9 @@ export const LOAD_DATARESOURCE_DETAIL_DATASETS_SUCCESS = "load_dataresource_deta
 
 export const LOAD_DOCUMENT_SEARCH_RESULTS_SUCCESS = "load_document_search_results_success";
 export const PUT_SEARCH_KEYWORD = "put_search_keyword";
+export const DOCUMENT_SEARCH_STARTED = "document_search_started";
+export const DOCUMENT_SEARCH_FAILED = "document_search_failed";
+export const DOCUMENT_SEARCH_SWITCH_PAGE = "document_search_switch_page";
 
 export const LOAD_APPLICATION_VERSION_INFO_SUCCESS = "load_application_version_info_success";
 export const LOAD_WIDGET_UPDATE_SUCCESS = "load_widget_update_success";

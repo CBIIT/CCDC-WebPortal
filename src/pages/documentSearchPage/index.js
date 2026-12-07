@@ -1,20 +1,15 @@
 import { connect } from 'react-redux';
 import DocumentSearchPage from './DocumentSearchPage';
-import {
-  startDocumentSearch
-} from '../../redux/actions/documentSearchActions';
+import { searchGlobalSearch } from '../../redux/actions/documentSearchActions';
 
-const ReduxDocumentSearchPage = (() => {
-  const mapStateToProps = (state) => ({
-    searchKeyword: state.documentSearch.keyword,
-    pageInfo: state.documentSearch.pageInfo,
-  });
+const mapStateToProps = ({ documentSearch }) => ({
+  searchKeyword: documentSearch.keyword,
+  category: documentSearch.category,
+  counts: documentSearch.counts,
+  resultList: documentSearch.results,
+  pageInfo: documentSearch.pageInfo,
+  loading: documentSearch.loading,
+  error: documentSearch.error,
+});
 
-  const mapDispatchToProps = {
-    onStartDocumentSearch: startDocumentSearch,
-  };
-
-  return connect(mapStateToProps, mapDispatchToProps)(DocumentSearchPage);
-})();
-
-export default ReduxDocumentSearchPage;
+export default connect(mapStateToProps, { onSearchGlobal: searchGlobalSearch })(DocumentSearchPage);

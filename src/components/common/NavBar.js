@@ -306,7 +306,7 @@ const LiSection = styled.li`
   }
 `;
 
-const SearchArea = styled.label`
+const SearchArea = styled.form`
   float: right;
   display: flex;
   border: 2px solid #2DC799;
@@ -330,7 +330,10 @@ const SearchArea = styled.label`
   }
 `;
 
-const SearchIcon = styled.div`
+const SearchIcon = styled.button`
+  border: 0;
+  padding: 0;
+  background: transparent;
   color: #00996b;
   font-size: 1.1rem;
   font-weight: 600;
@@ -411,15 +414,9 @@ const NavBar = () => {
     setLocalText(text);
   };
 
-  const handleKeyPress = (event) => {
-    if (event.key === "Enter") {
-      navigate(`/sitesearch?keyword=${localText.trim()}`);
-      setLocalText("");
-    }
-  };
-
-  const handleSearch = () => {
-    navigate(`/sitesearch?keyword=${localText.trim()}`);
+  const handleSearch = (event) => {
+    event.preventDefault();
+    navigate(`/sitesearch?${new URLSearchParams({keyword: localText.trim()})}`);
     setLocalText("");
   };
 
@@ -550,10 +547,9 @@ const NavBar = () => {
                 {
                   path !== "/sitesearch"
                   && (
-                  <SearchArea>
-                    <div style={{display: 'none'}}>Documentation Search</div>
-                    <SearchInput type="text" value={localText} placeholder="Documentation Search" onChange={handleTextInputChange} onKeyPress={handleKeyPress} />
-                    <SearchIcon onClick={handleSearch}>
+                  <SearchArea role="search" onSubmit={handleSearch}>
+                    <SearchInput type="text" aria-label="Global search" maxLength={1000} value={localText} placeholder="Global Search" onChange={handleTextInputChange} />
+                    <SearchIcon type="submit" aria-label="Submit global search">
                       <i className="fas fa-search" />
                     </SearchIcon>
                   </SearchArea>
