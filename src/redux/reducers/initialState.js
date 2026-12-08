@@ -37,7 +37,14 @@ export default {
     },
     documentSearch: {
       keyword: "",
+      category: "all",
       results: [],
+      counts: {
+        dataset_count: 0, resource_count: 0, about_count: 0, total_count: 0,
+      },
+      loading: false,
+      error: null,
+      requestId: null,
       pageInfo: {
         page: 1,
         pageSize: 10,

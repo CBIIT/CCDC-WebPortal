@@ -1,274 +1,289 @@
-import React, { useEffect, useState } from 'react';
-import {
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import React, { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
-import {InputGroup, FormControl, Button} from 'react-bootstrap';
 import styled from 'styled-components';
-import SearchResult from './SearchResult';
-import xIcon from "../../assets/img/xmark-solid.svg";
-import img from '../../assets/img/Document_Search.png';
+import SearchResult from './SearchResult/SearchResult';
+import PageInfo from './PageInfo/PageInfo';
+import banner from '../../assets/globalSearch/banner.png';
+import searchIcon from '../../assets/globalSearch/search.svg';
 
-const PageHeaderContainer = styled.div`
-  width: 100%;
-  border-bottom: 1px solid #BFD3E1;
-`;
+const categories = [
+  { key: 'all', label: 'All', count: 'total_count' },
+  { key: 'dataset', label: 'Dataset', count: 'dataset_count' },
+  { key: 'resource', label: 'Resource', count: 'resource_count' },
+  { key: 'about', label: 'About', count: 'about_count' },
+];
 
-const PageHeaderArea = styled.div`
-  margin: 0 auto;
-  width: 1200px;
-  display: flex;
+const Banner = styled.section`
   position: relative;
-  // border-left: 1px solid #BFD3E1;
-  // border-right: 1px solid #BFD3E1;
-  padding: 20px;
+  display: flex;
+  align-items: center;
+  min-width: 1420px;
+  height: 167px;
+  overflow: hidden;
 `;
-
-const PageLabelArea = styled.div`
-  width: 70%;
-  height: 160px;
-  z-index: 1;
-`;
-
-const PageLabel = styled.div`
-  h1 {
-    color: #004187;
-    font-size: 40px;
-    font-weight: bold;
-    font-family: Arial, Helvetica, sans-serif;
-    margin-bottom: 20px;
-    line-height: 60px;
-  }
-`;
-
-const SearchBoxArea = styled.div`
-  width: 100%;
-
-  .searchBoxInputGroup {
-    float: right;
-    padding: 0;
-  }
-  
-  .searchBoxInputGroup .form-control {
-    border-radius: 0;
-    border: 2.5px solid #07368b;
-    color: #004187;
-    padding-right: 55px;
-    font-size: 25px;
-    font-weight: normal;
-  }
-  
-  .searchBoxInputGroup .form-control::placeholder {
-    color: #004187;
-    font-size: 25px;
-  }
-  
-  .searchBoxButton {
-    width: 140px;
-    border-radius: 0;
-    font-weight: bold;
-    color: white;
-    border: 2.5px solid #004187;
-    background-color: #004187;
-    padding: .75rem 1rem;
-    line-height: 26px;
-  }
-
-  .buttonDisabled {
-    color: #fff;
-    background-color: #6c757d;
-    border-color: #6c757d;
-  }
-
-  input[type="search"]::-webkit-search-cancel-button {
-    position: relative;
-    right: -35px;
-    -webkit-appearance: none;
-    height: 20px;
-    width: 20px;
-    background: url(${xIcon}) right center no-repeat;
-    background-image: url(${xIcon}) red;
-    background-size: 20px;
-    cursor: pointer;
-  }
-
-  input[type="search"]:focus::-webkit-search-cancel-button {
-    position: relative;
-    right: -35px;
-    -webkit-appearance: none;
-    height: 20px;
-    width: 20px;
-    background: url(${xIcon}) right center no-repeat;
-    background-image: url(${xIcon}) red;
-    background-size: 20px;
-    cursor: pointer;
-  }
-`;
-
-const SearchIcon = styled.div`
-  position: absolute;
-  color: #004187;
-  // right: 155px;
-  right: 160px;
-  top: 2px;
-  z-index: 10;
-  line-height: 50px;
-  font-size: 25px;
-`;
-
-const PageLogoArea = styled.div`
-  width: 720px;
-  height: 160px;
-  position: absolute;
-  right: 20px;
-  background-image: url(${img});
-  background-size: 100% 100%
-`;
-
-const SearchContainer = styled.div`
-  width: 100%;
-  // padding-bottom: 80px;
-`;
-
-const SearchContent = styled.div`
+const BannerContent = styled.div`
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 1420px;
+  flex-shrink: 0;
+  height: 100%;
   margin: 0 auto;
-  width: 1200px;
-  padding: 0 30px;
-  border-left: 1px solid #BFD3E1;
-  border-right: 1px solid #BFD3E1;
-  display: grid;
-  padding-bottom: 80px;
+`;
+const BannerArtwork = styled.div`
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1512px;
+  height: 167px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  overflow: hidden;
+  img {
+    position: absolute;
+    left: 47.59%;
+    top: -1.2%;
+    width: 52.53%;
+    height: 102.4%;
+    max-width: none;
+  }
+`;
+const SearchForm = styled.form`
+  position: relative;
+  display: flex;
+  width: 1040px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  margin: 0 auto;
+  height: 55px;
+  .input-area { position: relative; display: flex; flex: 0 0 920px; width: 920px; background: white; }
+  input {
+    width: 100%; box-sizing: border-box; border: 2.5px solid #004187; border-right: none;
+    border-radius: 0; padding: 5px 58px 5px 14px; color: #004187;
+    background: white; font: 500 25px/25px Lato, sans-serif;
+  }
+  input::placeholder { color: #004187; opacity: 1; }
+  input:focus { outline: 2px solid #0c79cc; outline-offset: -5px; }
+  input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  .search-icon { position: absolute; right: 19px; top: 15px; pointer-events: none; }
+  button {
+    flex: 0 0 120px; width: 120px; border: 0; border-radius: 0; background: #004187;
+    color: white; font: 600 15px/1 Lato, sans-serif; letter-spacing: .3px;
+  }
+  button:hover { background: #075ba3; }
+  button:focus-visible { outline: 3px solid #f1d40e; outline-offset: -5px; }
+`;
+const TabBar = styled.div`
+  border-top: 1px solid #c3d5e0; border-bottom: 1px solid #c3d5e0;
+  min-width: 1420px; height: 48px;
+  [role='tablist'] {
+    height: 100%; width: 1420px; margin: 0 auto;
+    display: flex; align-items: stretch; justify-content: center; gap: 150px;
+  }
+`;
+const Tab = styled.button`
+  display: flex; align-items: center; gap: 4px; padding: 0;
+  color: #004187; background: white; border: 0; border-bottom: 3px solid transparent;
+  font: 700 14px/1 Lato, sans-serif; letter-spacing: .42px;
+  span { font-weight: 400; letter-spacing: 0; }
+  &[aria-selected='true'] { border-bottom-color: #004187; }
+  &:hover { color: #0c79cc; }
+  &:focus-visible { outline: 2px solid #0c79cc; outline-offset: -3px; }
+`;
+const ResultsSection = styled.section`
+  min-width: 1420px; box-sizing: border-box; padding: 0 16px;
+  .results-content {
+    width: 1162px; box-sizing: border-box; margin: 0 auto; padding: 24px 60px 48px;
+    border-left: 1px solid #c3d5e0; border-right: 1px solid #c3d5e0;
+    display: flex; flex-direction: column; gap: 16px; min-height: 280px;
+  }
+  .results-content > * { width: 1040px; box-sizing: border-box; align-self: center; }
+  h2 { margin: 0; padding: 15px 0; color: #212121; font: 500 25px/1.3 Lato, sans-serif; overflow-wrap: anywhere; }
+  .search-message { color: #212121; padding: 12px 0; font-size: 18px; }
+  .search-error { border-left: 4px solid #a62727; padding: 12px 16px; background: #fff4f4; }
+  .search-error p { margin: 0 0 12px; }
+  .search-error button { color: #004187; background: white; border: 1px solid #004187; padding: 6px 14px; }
 `;
 
-const SearchSummary = styled.div`
-  width: 100%;
-  padding: 20px;
-  color: #686868;
-  font-family: Lato;
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 150%; /* 30px */
-  text-transform: uppercase;
-`;
-
-const useQuery = () => {
-  return new URLSearchParams(useLocation().search);
+export const readSearchCriteria = (search) => {
+  const query = new URLSearchParams(search);
+  const category = query.get('category');
+  const rawPage = query.get('page');
+  const rawPageSize = query.get('pageSize');
+  const page = /^\d+$/.test(rawPage || '') ? Number(rawPage) : 1;
+  const pageSize = Number(rawPageSize || 10);
+  return {
+    keyword: (query.get('keyword') || '').trim().slice(0, 1000),
+    category: categories.some((item) => item.key === category) ? category : 'all',
+    page: Number.isSafeInteger(page) && page > 0 && page <= Math.floor(Number.MAX_SAFE_INTEGER / 100) ? page : 1,
+    pageSize: [10, 20, 50, 100].includes(pageSize) ? pageSize : 10,
+  };
 };
 
-const getSearchableText = (searchString) => {
-  if (searchString.trim() === "") {
-    return true;
-  }
-  const termArr = searchString.trim().split(" ");
-  const result = [];
-  termArr.forEach((term) => {
-    const t = term.trim();
-    if (t.length > 2) {
-      result.push(t);
-    }
-  });
-  return result.length > 0;
+export const searchUrl = ({
+ keyword, category = 'all', page = 1, pageSize = 10
+}) => {
+  const query = new URLSearchParams({
+ keyword, category, page: String(page), pageSize: String(pageSize)
+});
+  return `/sitesearch?${query.toString()}`;
 };
 
 const DocumentSearchPage = ({
-  pageInfo,
-  onStartDocumentSearch,
+ searchKeyword, category, counts, resultList, pageInfo, loading, error, onSearchGlobal
 }) => {
-  const query = useQuery();
+  const location = useLocation();
   const navigate = useNavigate();
-  const searchText = query.get("keyword") ? query.get("keyword").trim() : "";
-  const [localText, setLocalText] = useState(searchText);
-  window.scrollTo(0, 0);
+  const criteria = readSearchCriteria(location.search);
+  const {
+ keyword, category: activeCategory, page, pageSize
+} = criteria;
+  const [localText, setLocalText] = useState(keyword);
+  const tabRefs = useRef([]);
 
   useEffect(() => {
-    onStartDocumentSearch(searchText).catch(error => {
-        throw new Error(`Loading search from url query failed: ${error}`);
-      });
-  }, []);
+    setLocalText(keyword);
+    onSearchGlobal({
+ keyword, category: activeCategory, page, pageSize
+});
+  }, [keyword, activeCategory, page, pageSize, onSearchGlobal]);
 
-  const handleTextInputChange = (event) => {
-    const text = event.target.value;
-    setLocalText(text);
+  const isCurrent = searchKeyword === keyword && category === activeCategory && pageInfo.page === page && pageInfo.pageSize === pageSize;
+  const busy = loading || !isCurrent;
+  const total = Number(counts[activeCategory === 'all' ? 'total_count' : `${activeCategory}_count`]) || 0;
+  const go = (next) => {
+    const url = searchUrl(next);
+    if (`${location.pathname}${location.search}` === url) onSearchGlobal(next);
+    else navigate(url);
   };
-
-  const handleKeyPress = (event) => {
-    if (event.key === "Enter") {
-      if (getSearchableText(localText.trim())) {
-        navigate(`/sitesearch?keyword=${localText.trim()}`);
-        onStartDocumentSearch(localText.trim());
-      }
+  const submit = (event) => {
+    event.preventDefault();
+    go({
+ keyword: localText.trim(), category: 'all', page: 1, pageSize
+});
+  };
+  const selectCategory = (next) => {
+    if (next !== activeCategory) go({ ...criteria, category: next, page: 1 });
+  };
+  const moveTab = (event, index) => {
+    let next;
+    if (event.key === 'ArrowRight') next = (index + 1) % categories.length;
+    else if (event.key === 'ArrowLeft') next = (index + categories.length - 1) % categories.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = categories.length - 1;
+    if (next !== undefined) {
+      event.preventDefault();
+      tabRefs.current[next].focus();
+      selectCategory(categories[next].key);
     }
   };
-
-  const handleSubmit = () => {
-    navigate(`/sitesearch?keyword=${localText.trim()}`);
-    onStartDocumentSearch(localText.trim());
-  };
+  const retry = () => onSearchGlobal(criteria);
+  let content = <SearchResult resultList={resultList} />;
+  if (busy) content = <p className="search-message" role="status">Loading search results…</p>;
+  else if (error) {
+    content = (
+      <div className="search-error" role="alert">
+        <p>{error}</p>
+        <button type="button" onClick={retry}>Try again</button>
+      </div>
+    );
+  } else if (!keyword) content = <p className="search-message">Enter a keyword to search datasets, participating resources, and About content.</p>;
+  else if (!resultList.length && total > 0) {
+    content = (
+      <div className="search-message">
+        <p>No results on this page.</p>
+        <button type="button" onClick={() => go({ ...criteria, page: 1 })}>Back to first page</button>
+      </div>
+    );
+  } else if (!resultList.length) content = <p className="search-message">No results found.</p>;
+  let summary = `${total.toLocaleString()} Results`;
+  if (busy) summary = 'Searching';
+  else if (error) summary = 'Search unavailable';
 
   return (
     <>
-      <PageHeaderContainer>
-        <PageHeaderArea>
-          <PageLabelArea>
-            <PageLabel><h1>Documentation Search</h1></PageLabel>
-            <SearchBoxArea>
-              <InputGroup className="searchBoxInputGroup">
-                <FormControl
-                  type="search"
-                  placeholder="Type to search"
-                  aria-label="Search"
-                  aria-describedby="basic-addon"
-                  value={localText}
-                  onChange={(e) => handleTextInputChange(e)}
-                  onKeyPress={(e) => handleKeyPress(e)}
-                />
-                {
-                  getSearchableText(localText) ? (
-                    <Button variant="outline-secondary" className="searchBoxButton" onClick={() => handleSubmit()}>SUBMIT</Button>
-                  ) : (
-                    <Button variant="outline-secondary" className="searchBoxButton buttonDisabled" disabled>SUBMIT</Button>
-                  )
-                }
-                {
-                  localText.length > 0 ? null : (
-                    <SearchIcon>
-                      <i className="fas fa-search" />
-                    </SearchIcon>
-                  )
-                }
-              </InputGroup>
-            </SearchBoxArea>
-          </PageLabelArea>
-          <PageLogoArea role="img" aria-label="Young boy playing on swing set" />
-        </PageHeaderArea>
-      </PageHeaderContainer>
-      <SearchContainer>
-        <SearchContent>
-          {
-            pageInfo.total >= 0 ? (
-              <SearchSummary>
-                {pageInfo.total}
-                &nbsp;Results
-              </SearchSummary>
-            ) : (
-              <SearchSummary>
-                {" "}
-                &nbsp;Results
-              </SearchSummary>
-            )
-          }
-          <SearchResult />
-        </SearchContent>
-      </SearchContainer>
+      <h1 className="visually-hidden">Global search</h1>
+      <Banner aria-label="Global search">
+        <BannerContent>
+          <BannerArtwork aria-hidden="true">
+            <img src={banner} alt="" aria-hidden="true" />
+          </BannerArtwork>
+          <SearchForm onSubmit={submit} role="search">
+            <div className="input-area">
+              <input
+                type="search"
+                aria-label="Search all content"
+                placeholder="Type to search"
+                maxLength={1000}
+                value={localText}
+                onChange={(event) => setLocalText(event.target.value)}
+              />
+              <img className="search-icon" src={searchIcon} alt="" aria-hidden="true" />
+            </div>
+            <button type="submit">SUBMIT</button>
+          </SearchForm>
+        </BannerContent>
+      </Banner>
+      <TabBar>
+        <div role="tablist" aria-label="Search categories">
+          {categories.map((item, index) => (
+            <Tab
+              key={item.key}
+              id={`search-tab-${item.key}`}
+              ref={(element) => { tabRefs.current[index] = element; }}
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === item.key}
+              aria-controls="search-results"
+              tabIndex={activeCategory === item.key ? 0 : -1}
+              onClick={() => selectCategory(item.key)}
+              onKeyDown={(event) => moveTab(event, index)}
+            >
+              {item.label}
+              {' '}
+              <span>{!error && searchKeyword === keyword ? (Number(counts[item.count]) || 0).toLocaleString() : '–'}</span>
+            </Tab>
+          ))}
+        </div>
+      </TabBar>
+      <ResultsSection id="search-results" role="tabpanel" aria-labelledby={`search-tab-${activeCategory}`} aria-busy={busy}>
+        <div className="results-content">
+          <h2 aria-live="polite">
+            {summary}
+            {keyword ? ` for: “${keyword}”` : ''}
+          </h2>
+          {content}
+          {!busy && !error && resultList.length > 0 && (
+            <PageInfo
+              pageInfo={{ page, pageSize, total }}
+              onPageSelect={({ page: nextPage }) => go({ ...criteria, page: nextPage })}
+              onSizeSelect={(size) => go({ ...criteria, page: 1, pageSize: size })}
+            />
+          )}
+        </div>
+      </ResultsSection>
     </>
   );
 };
 
 DocumentSearchPage.propTypes = {
-  pageInfo: PropTypes.object.isRequired,
-  onStartDocumentSearch: PropTypes.func.isRequired,
+  searchKeyword: PropTypes.string,
+  category: PropTypes.string,
+  counts: PropTypes.object,
+  resultList: PropTypes.array,
+  pageInfo: PropTypes.object,
+  loading: PropTypes.bool,
+  error: PropTypes.string,
+  onSearchGlobal: PropTypes.func.isRequired,
 };
-
+DocumentSearchPage.defaultProps = {
+  searchKeyword: '',
+  category: 'all',
+  counts: {},
+  resultList: [],
+  pageInfo: { page: 1, pageSize: 10, total: 0 },
+  loading: false,
+  error: null,
+};
 export default DocumentSearchPage;
