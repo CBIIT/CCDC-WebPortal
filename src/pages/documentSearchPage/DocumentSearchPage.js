@@ -196,7 +196,8 @@ const DocumentSearchPage = ({
         <button type="button" onClick={() => go({ ...criteria, page: 1 })}>Back to first page</button>
       </div>
     );
-  } else if (!resultList.length) content = <p className="search-message">No results found.</p>;
+  } else if (!resultList.length) content = <p className="search-message" role="status">{`No results for "${keyword}"`}</p>;
+  const noResults = !busy && !error && !!keyword && total === 0 && !resultList.length;
   let summary = `${total.toLocaleString()} Results`;
   if (busy) summary = 'Searching';
   else if (error) summary = 'Search unavailable';
@@ -249,10 +250,12 @@ const DocumentSearchPage = ({
       </TabBar>
       <ResultsSection id="search-results" role="tabpanel" aria-labelledby={`search-tab-${activeCategory}`} aria-busy={busy}>
         <div className="results-content">
-          <h2 aria-live="polite">
-            {summary}
-            {keyword ? ` for: “${keyword}”` : ''}
-          </h2>
+          {!noResults && (
+            <h2 aria-live="polite">
+              {summary}
+              {keyword ? ` for: “${keyword}”` : ''}
+            </h2>
+          )}
           {content}
           {!busy && !error && resultList.length > 0 && (
             <PageInfo

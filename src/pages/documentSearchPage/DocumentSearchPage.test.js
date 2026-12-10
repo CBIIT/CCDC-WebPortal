@@ -118,7 +118,21 @@ test('loading, error/retry, and empty states are visible and do not show stale c
   expect(failedView.onSearchGlobal).toHaveBeenCalledTimes(2);
   failedView.unmount();
   setup({ resultList: [], counts: {} });
-  expect(screen.getByText('No results found.')).toBeInTheDocument();
+  expect(screen.getByText('No results for "cancer"')).toHaveAttribute('role', 'status');
+  expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
+});
+
+test('an empty category names the submitted phrase even when other categories have results', () => {
+  setup({
+    searchKeyword: 'in North Carolina',
+    category: 'dataset',
+    counts: { dataset_count: 0, resource_count: 1, about_count: 0, total_count: 1 },
+    resultList: [],
+  }, '/sitesearch?keyword=in%20North%20Carolina&category=dataset');
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'unsubmitted edit' } });
+  expect(screen.getByText('No results for "in North Carolina"')).toHaveAttribute('role', 'status');
+  expect(screen.getByRole('tab', { name: 'All 1' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
 });
 
 test('normalizes invalid URL criteria and preserves encoded search values', () => {
