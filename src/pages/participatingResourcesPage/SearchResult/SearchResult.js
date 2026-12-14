@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import ReactHtmlParser from 'html-react-parser';
 import styled from 'styled-components';
 import PropTypes from 'prop-types';
-import { Popover } from 'bootstrap';
+import { Popover } from 'bootstrap/dist/js/bootstrap.bundle.min';
 import externalIcon from "../../../assets/img/resource-00a272.svg";
 import datasetsIcon from "../../../assets/img/datasets_icon.svg";
 import DataResourceIcons from '../../../components/DataResourceIcons';

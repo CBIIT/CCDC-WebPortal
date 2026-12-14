@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import ReactHtmlParser from 'html-react-parser';
 import styled from 'styled-components';
 import PropTypes from 'prop-types';
-import { Popover } from 'bootstrap';
+import { Popover } from 'bootstrap/dist/js/bootstrap.bundle.min';
 import Collapse from 'react-bootstrap/Collapse';
 import DataResourceIcons from '../../components/DataResourceIcons';
 import datasetsIcon from "../../assets/img/datasets_icon.svg";

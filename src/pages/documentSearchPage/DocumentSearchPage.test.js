@@ -1,5 +1,6 @@
 /* eslint-env jest */
 import React from 'react';
+import 'bootstrap/dist/js/bootstrap.bundle.min';
 import {
  fireEvent, render, screen, waitFor
 } from '@testing-library/react';
@@ -150,4 +151,18 @@ test('an empty out-of-range page offers recovery without implying zero matches',
   await waitFor(() => expect(onSearchGlobal).toHaveBeenLastCalledWith({
  keyword: 'cancer', category: 'all', page: 1, pageSize: 10
 }));
+});
+
+test('results-per-page dropdown opens on click with the app Bootstrap bundle loaded', () => {
+  setup();
+  const toggle = screen.getByRole('button', { name: '10' });
+  const menu = toggle.nextElementSibling;
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  expect(menu).toHaveClass('show');
+  expect(Array.from(menu.querySelectorAll('a'), (item) => item.textContent)).toEqual(['10', '20', '50', '100']);
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(menu).not.toHaveClass('show');
 });
