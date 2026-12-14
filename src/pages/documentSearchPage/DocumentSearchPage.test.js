@@ -76,6 +76,31 @@ test('submitting a keyword safely encodes punctuation and resets tab/page', asyn
   expect(onSearchGlobal).toHaveBeenCalledTimes(2);
 });
 
+test('typing switches the magnifier to a clear button that clears and focuses without submitting', () => {
+  const { container, onSearchGlobal } = setup({ searchKeyword: '' }, '/sitesearch');
+  const input = screen.getByRole('searchbox');
+  expect(container.querySelector('.search-icon')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
+  fireEvent.change(input, { target: { value: 'cancer' } });
+  expect(container.querySelector('.search-icon')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+  expect(input).toHaveValue('');
+  expect(input).toHaveFocus();
+  expect(container.querySelector('.search-icon')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
+  expect(onSearchGlobal).toHaveBeenCalledTimes(1);
+  expect(screen.getByLabelText('Current search URL')).toBeEmptyDOMElement();
+});
+
+test('a submitted keyword shows the clear button and clearing preserves the current results', () => {
+  const { onSearchGlobal } = setup();
+  fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+  expect(screen.getByRole('searchbox')).toHaveValue('');
+  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('19 Results for: “cancer”');
+  expect(screen.getByLabelText('Current search URL')).toHaveTextContent('?keyword=cancer');
+  expect(onSearchGlobal).toHaveBeenCalledTimes(1);
+});
+
 test('pagination and page-size changes use URL criteria without duplicate search calls', async () => {
   const { onSearchGlobal } = setup();
   fireEvent.click(screen.getByRole('button', { name: '2' }));
