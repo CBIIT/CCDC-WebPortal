@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import BSPagination from 'react-bootstrap/Pagination';
 import styled from 'styled-components';
-import { Dropdown } from 'bootstrap';
+import { Dropdown } from 'bootstrap/dist/js/bootstrap.bundle.min';
 import './Pagination.css';
 
 const PaginationContainer = styled.div`
