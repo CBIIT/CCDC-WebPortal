@@ -6,6 +6,7 @@ import SearchResult from './SearchResult/SearchResult';
 import PageInfo from './PageInfo/PageInfo';
 import banner from '../../assets/globalSearch/banner.png';
 import searchIcon from '../../assets/globalSearch/search.svg';
+import clearIcon from '../../assets/img/xmark-solid.svg';
 
 const categories = [
   { key: 'all', label: 'All', count: 'total_count' },
@@ -67,11 +68,17 @@ const SearchForm = styled.form`
   input:focus { outline: 2px solid #0c79cc; outline-offset: -5px; }
   input::-webkit-search-cancel-button { -webkit-appearance: none; }
   .search-icon { position: absolute; right: 19px; top: 15px; pointer-events: none; }
-  button {
+  button[type='submit'] {
     flex: 0 0 120px; width: 120px; border: 0; border-radius: 0; background: #004187;
     color: white; font: 600 15px/1 Lato, sans-serif; letter-spacing: .3px;
   }
-  button:hover { background: #075ba3; }
+  button[type='submit']:hover { background: #075ba3; }
+  .clear-search {
+    position: absolute; right: 9px; top: 5.5px; width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+    border: 0; background: transparent; cursor: pointer;
+  }
+  .clear-search img { width: 20px; height: 20px; }
   button:focus-visible { outline: 3px solid #f1d40e; outline-offset: -5px; }
 `;
 const TabBar = styled.div`
@@ -140,6 +147,7 @@ const DocumentSearchPage = ({
  keyword, category: activeCategory, page, pageSize
 } = criteria;
   const [localText, setLocalText] = useState(keyword);
+  const inputRef = useRef(null);
   const tabRefs = useRef([]);
 
   useEffect(() => {
@@ -213,6 +221,7 @@ const DocumentSearchPage = ({
           <SearchForm onSubmit={submit} role="search">
             <div className="input-area">
               <input
+                ref={inputRef}
                 type="search"
                 aria-label="Search all content"
                 placeholder="Type to search"
@@ -220,7 +229,19 @@ const DocumentSearchPage = ({
                 value={localText}
                 onChange={(event) => setLocalText(event.target.value)}
               />
-              <img className="search-icon" src={searchIcon} alt="" aria-hidden="true" />
+              {localText.length > 0 ? (
+                <button
+                  type="button"
+                  className="clear-search"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setLocalText('');
+                    inputRef.current.focus();
+                  }}
+                >
+                  <img src={clearIcon} alt="" aria-hidden="true" />
+                </button>
+              ) : <img className="search-icon" src={searchIcon} alt="" aria-hidden="true" />}
             </div>
             <button type="submit">SUBMIT</button>
           </SearchForm>
