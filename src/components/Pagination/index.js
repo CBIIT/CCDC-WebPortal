@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import BSPagination from 'react-bootstrap/Pagination';
 import styled from 'styled-components';
@@ -89,6 +89,7 @@ const Pagination = ({
   pageClick,
   sizeClick,
 }) => {
+  const dropdownRef = useRef(null);
   const pageCount = Math.ceil(pageInfo.total / pageInfo.pageSize);
   const pages = getPager(pageCount, pageInfo.page);
   const handlePageClick = (pageIndex) => {
@@ -100,15 +101,10 @@ const Pagination = ({
     }
   };
 
-  const initializeDropdown = () => {
-    const dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'));
-    dropdownElementList.map((dropdownToggleEl) => {
-      return new Dropdown(dropdownToggleEl);
-    });
-  };
-
   useEffect(() => {
-    initializeDropdown();
+    if (!dropdownRef.current) return undefined;
+    const dropdown = Dropdown.getInstance(dropdownRef.current) || new Dropdown(dropdownRef.current);
+    return () => dropdown.dispose();
   }, [pageInfo]);
 
   return (
@@ -120,7 +116,7 @@ const Pagination = ({
       <ResultsPerPage>
         Results per Page:
         <div className="dropdown">
-          <button className="btns btn-sm dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+          <button ref={dropdownRef} className="btns btn-sm dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
             {pageInfo.pageSize}
           </button>
           <ul className="dropdown-menu" aria-labelledby="dropdownMenuButton1">
